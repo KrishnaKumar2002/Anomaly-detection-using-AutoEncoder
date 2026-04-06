@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: anomaly-python-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: anomaly-python-service
+  template:
+    metadata:
+      labels:
+        app: anomaly-python-service
+    spec:
+      containers:
+        - name: python-service
+          image: anomaly-python-service:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: LOG_LEVEL
+              value: info
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: anomaly-python-service
+spec:
+  ports:
+    - port: 8000
+      targetPort: 8000
+  selector:
+    app: anomaly-python-service
+  type: ClusterIP

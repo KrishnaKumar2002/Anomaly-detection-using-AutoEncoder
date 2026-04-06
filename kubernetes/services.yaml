@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: anomaly-frontend-lb
+spec:
+  selector:
+    app: anomaly-frontend
+  ports:
+    - port: 80
+      targetPort: 3000
+  type: LoadBalancer
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: anomaly-backend-lb
+spec:
+  selector:
+    app: anomaly-backend
+  ports:
+    - port: 80
+      targetPort: 3001
+  type: LoadBalancer
