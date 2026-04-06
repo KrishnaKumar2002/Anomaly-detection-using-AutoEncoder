@@ -1,0 +1,50 @@
+version: '3.9'
+services:
+  redis:
+    image: redis:7.2-alpine
+    container_name: anomaly_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+  python-service:
+    build:
+      context: ./python-service
+    container_name: anomaly_python_service
+    environment:
+      - PORT=8000
+      - LOG_LEVEL=info
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+
+  backend:
+    build:
+      context: ./backend
+    container_name: anomaly_backend
+    environment:
+      - PORT=3001
+      - PYTHON_SERVICE_URL=http://python-service:8000
+      - REDIS_URL=redis://redis:6379
+      - NODE_ENV=production
+    ports:
+      - "3001:3001"
+    depends_on:
+      - python-service
+      - redis
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - VITE_API_URL=http://backend:3001/api/v1
+    container_name: anomaly_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  redis-data:
