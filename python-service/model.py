@@ -184,19 +184,26 @@ def detect_anomalies(
         raise ValueError('train_split must be between 0 and 1.')
 
     df, signal = _prepare_dataframe(data, target_column, mode)
-    if len(signal) < window_size:
-        raise ValueError(f'Signal too short for window size {window_size}.')
+    if len(signal) < 10:
+        raise ValueError('Signal too short for anomaly detection. Provide at least 10 numeric samples.')
 
     # Split
     n = len(signal)
-    train_end = int(n * train_split)
-    val_end = int(n * 0.9)  # 10% for val, rest for test? Wait, adjust
-    # Actually, for simplicity, use train_split for train, then split remaining for val/test
-    train_signal = signal[:train_end]
+    train_end = max(1, int(n * train_split))
     remaining = signal[train_end:]
-    val_size = len(remaining) // 2
+    val_size = max(1, len(remaining) // 2)
+    train_signal = signal[:train_end]
     val_signal = remaining[:val_size]
     test_signal = remaining[val_size:]
+
+    # Adjust window size for available segment lengths
+    minimum_segment = min(len(train_signal), len(val_signal), len(test_signal))
+    if minimum_segment < 2:
+        raise ValueError('Not enough samples available after split for anomaly detection.')
+    if minimum_segment < window_size:
+        old_window = window_size
+        window_size = max(5, minimum_segment)
+        logger.warning(f'Adjusted window_size from {old_window} to {window_size} based on available data segments.')
 
     # Scale
     scaler = MinMaxScaler(feature_range=(-1, 1))

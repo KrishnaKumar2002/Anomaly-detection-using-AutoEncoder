@@ -41,6 +41,58 @@ docker compose up --build
 
 Open the frontend at `http://localhost:3000`.
 
+### Local Development without Docker
+
+For development and testing without Docker, use the provided scripts to set up a virtual environment and run all services locally.
+
+#### Prerequisites
+- Python 3.11+
+- Node.js 18+
+- Redis (optional, for caching)
+
+#### Setup
+```bash
+# Run setup script to create venv and install dependencies
+setup_local.bat
+```
+
+#### Run All Services
+```bash
+# Start all services in separate windows
+run_local.bat
+```
+
+This will start:
+- Python ML Service on http://localhost:8000
+- Node.js Backend on http://localhost:3001
+- React Frontend on http://localhost:5173
+
+#### Manual Setup (Alternative)
+If you prefer manual setup:
+
+1. **Python Service**:
+   ```bash
+   cd python-service
+   python -m venv venv
+   venv\Scripts\activate
+   pip install -r requirements.txt
+   uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+   ```
+
+2. **Backend**:
+   ```bash
+   cd backend
+   npm install
+   npm run dev
+   ```
+
+3. **Frontend**:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
 ### API Endpoints
 
 - `POST /api/v1/detect` — upload CSV or JSON payload for anomaly detection
