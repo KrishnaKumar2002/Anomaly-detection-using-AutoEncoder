@@ -32,7 +32,12 @@ async def detect(
     thresholdFactor: float = Form(3.0),
     trainSplit: float = Form(0.75),
     targetColumn: str = Form(''),
-    mode: str = Form('auto')
+    mode: str = Form('auto'),
+    modelType: str = Form('dense'),  # 'dense' or 'lstm'
+    windowSize: int = Form(50),
+    stride: int = Form(5),
+    latentDim: int = Form(8),
+    epochs: int = Form(60)
 ):
     payload = None
     if dataFile is None and timeseries is None:
@@ -53,7 +58,12 @@ async def detect(
             threshold_factor=thresholdFactor,
             train_split=trainSplit,
             target_column=targetColumn,
-            mode=mode
+            mode=mode,
+            model_type=modelType,
+            window_size=windowSize,
+            stride=stride,
+            latent_dim=latentDim,
+            epochs=epochs
         )
     except Exception as exc:
         logger.exception('anomaly_detection_failed')
